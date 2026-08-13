@@ -1,0 +1,5 @@
+"2026-01-01","hash1","errors_in_port_declarations","dut1","a.sv"
+"2026-01-01","hash2","unsupported_trireg","dut1","a.sv"
+"2026-01-01","hash3","unsupported_trireg","dut1","b.sv"
+"2026-01-01","hash4","abort_tristate","dut1","c.sv"
+"2026-01-01","hash5","errors_in_port_declarations","dut1","missing.sv"

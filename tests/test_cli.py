@@ -91,7 +91,7 @@ def test_cli_rejects_inadequate_selection_before_writing(
     out = tmp_path / "reduced.txt"
     monkeypatch.setattr(
         "test_set_reducer.cli.run_reduction",
-        lambda _algo, _suite, _coverage: [1],
+        lambda _algo, _suite, _coverage, **_kwargs: [1],
     )
 
     code = main(
@@ -113,6 +113,72 @@ def test_cli_rejects_inadequate_selection_before_writing(
     assert "not adequate" in err
     assert "abort_tristate" in err
     assert "original=" not in err
+
+
+def test_cli_inadequate_requires_target_percent(tmp_path: Path, capsys):
+    code = main(
+        [
+            "--files",
+            str(FIXTURES / "files"),
+            "--algo",
+            "FAST++",
+            "--goal",
+            "inadequate",
+            "--output",
+            str(tmp_path / "out.txt"),
+        ]
+    )
+    assert code == 2
+    assert "target-percent" in capsys.readouterr().err
+
+
+def test_cli_adequate_rejects_target_percent(tmp_path: Path, capsys):
+    code = main(
+        [
+            "--files",
+            str(FIXTURES / "files"),
+            "--issues",
+            str(FIXTURES / "issues.csv"),
+            "--algo",
+            "FAST++",
+            "--goal",
+            "adequate",
+            "--target-percent",
+            "50",
+            "--output",
+            str(tmp_path / "out.txt"),
+        ]
+    )
+    assert code == 2
+    assert "only valid with --goal inadequate" in capsys.readouterr().err
+
+
+def test_cli_inadequate_budget_reduction(tmp_path: Path, capsys):
+    out = tmp_path / "reduced.txt"
+    code = main(
+        [
+            "--files",
+            str(FIXTURES / "files"),
+            "--algo",
+            "FAST++",
+            "--goal",
+            "inadequate",
+            "--target-percent",
+            "50",
+            "--output",
+            str(out),
+        ]
+    )
+    assert code == 0
+    names = out.read_text(encoding="utf-8").splitlines()
+    assert len(names) == 2
+    assert set(names) <= {"a.sv", "b.sv", "c.sv", "empty_cov.sv"}
+    err = capsys.readouterr().err
+    assert "goal=inadequate" in err
+    assert "target_percent=50" in err
+    assert "budget=2" in err
+    assert "original=4" in err
+    assert "reduced=2" in err
 
 
 def test_cli_missing_output_parent_exits_2_before_listing_tests(

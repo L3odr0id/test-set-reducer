@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "test-set-reducer"
 version = "0.1.0"
-description = "Adequate FAST-R test suite reduction using issue-name coverage."
+description = "FAST-R test suite reduction (adequate or inadequate/budget) using issue-name coverage."
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
